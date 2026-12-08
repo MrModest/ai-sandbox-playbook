@@ -15,16 +15,6 @@
   ansible.builtin.command: "{{ local_bin }}/pi update"
   when: (pi_current.stdout | default('0', true)) is version(pi_min_version, '<')
 
-- name: Remove legacy npm-global Pi packages
-  community.general.npm:
-    name: "{{ item }}"
-    global: true
-    state: absent
-    executable: "{{ node_bin }}/npm"
-  loop:
-    - "@earendil-works/pi-coding-agent"
-    - "@mariozechner/pi-coding-agent"
-
 - name: Create Pi permission-system extension dir
   ansible.builtin.file:
     path: "{{ home }}/.pi/agent/extensions/pi-permission-system"

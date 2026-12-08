@@ -55,7 +55,7 @@ The playbook enables Codemode globally for Pi. Claude Code enables experimental 
 
 ### Pi install and MCP
 
-The Pi role uses the official installer and requires Pi 1.8.0 or later for MCP `2026-07-28`. It upgrades older managed installs and removes legacy Pi CLI packages from the playbook's global npm prefix. Run `pi update` to upgrade the managed install between playbook runs.
+The Pi role uses the official installer and requires Pi 1.8.0 or later for MCP `2026-07-28`. It upgrades older managed installs. Run `pi update` to upgrade the managed install between playbook runs.
 
 Pi uses its built-in MCP. The role writes shared servers to `~/.pi/agent/mcp.json`. Pi calls them through Codemode unless they are listed in `pi_mcp_direct` in `roles/pi/defaults/main.yml`. Put project-only servers in `.pi/mcp.json` in a trusted project. Run `/reload` after changing MCP settings.
 
