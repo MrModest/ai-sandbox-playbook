@@ -49,9 +49,15 @@ The playbook is idempotent: a second run should report `changed=0`.
 - Claude Code uses OAuth: SSH in, run `claude`, then `/login`. Codex and Pi use the API keys from the vault.
 - Node comes from nvm, which loads only in interactive shells. Use `zsh -lic '…'` for non-interactive commands over SSH.
 
-### Pi MCP
+### Code Mode
 
-Pi uses its built-in MCP. Servers render to `~/.pi/agent/mcp.json` with `exposure: "codemode"`, so Pi reaches them through the `codemode` tool; servers in `pi_mcp_direct` (`roles/pi/defaults/main.yml`) expose their tools directly. Run `/reload` after changing `mcp.json`.
+The playbook enables Codemode globally for Pi. Claude Code enables experimental Code Mode in its user settings. For Claude Code, use a supported model in a new interactive session and accept the first-run prompt. [Claude Code requirements](https://code.claude.com/docs/en/code-mode#requirements)
+
+### Pi install and MCP
+
+The Pi role uses the official installer and requires Pi 1.8.0 or later for MCP `2026-07-28`. It upgrades older managed installs and removes legacy Pi CLI packages from the playbook's global npm prefix. Run `pi update` to upgrade the managed install between playbook runs.
+
+Pi uses its built-in MCP. The role writes shared servers to `~/.pi/agent/mcp.json`. Pi calls them through Codemode unless they are listed in `pi_mcp_direct` in `roles/pi/defaults/main.yml`. Put project-only servers in `.pi/mcp.json` in a trusted project. Run `/reload` after changing MCP settings.
 
 ### Pi models
 
