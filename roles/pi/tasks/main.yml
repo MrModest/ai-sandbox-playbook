@@ -4,7 +4,16 @@
     set -o pipefail && curl -fsSL https://pi.dev/install.sh | sh
   args:
     executable: /bin/bash
-    creates: "{{ local_bin }}/pi"
+    creates: "{{ home }}/.pi/agent/install/current-version"
+
+- name: Check managed Pi version
+  ansible.builtin.command: "{{ local_bin }}/pi --version"
+  register: pi_current
+  changed_when: false
+
+- name: Update managed Pi for current MCP support
+  ansible.builtin.command: "{{ local_bin }}/pi update"
+  when: (pi_current.stdout | default('0', true)) is version(pi_min_version, '<')
 
 - name: Create Pi permission-system extension dir
   ansible.builtin.file:
