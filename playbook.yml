@@ -46,6 +46,22 @@
         name: base
       tags: [base]
 
+    - name: Install vault tools for homeserver deployments
+      tags: [base, homeserver_sops]
+      block:
+        - name: Install age
+          become: true
+          ansible.builtin.apt:
+            name: age
+            cache_valid_time: 3600
+
+        - name: Install SOPS
+          ansible.builtin.import_role:
+            name: community.sops.install
+          vars:
+            sops_source: github
+            sops_version: "3.13.3"
+
     - name: Node.js and global npm packages
       ansible.builtin.import_role:
         name: nodejs

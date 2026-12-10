@@ -44,6 +44,15 @@ ansible-playbook playbook.yml --tags claude
 
 The playbook is idempotent: a second run should report `changed=0`.
 
+### Run homeserver playbooks from the VM
+
+The `base` tag installs SOPS and age. To install just those tools, run
+`ansible-playbook playbook.yml --tags homeserver_sops` from the control machine.
+
+In the VM's homeserver checkout, install the collections from that repo's
+`requirements.yml` and supply a local `inventory.yml`. Follow its README to
+enroll the VM's own age key and check that it can decrypt the vault.
+
 ## After the first run
 
 - Claude Code uses OAuth: SSH in, run `claude`, then `/login`. Codex and Pi use the API keys from the vault.
