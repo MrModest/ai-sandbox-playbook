@@ -4,19 +4,24 @@ Ansible playbook that provisions an Ubuntu 24.04 (x86_64) VM with Claude Code, C
 
 ## Prerequisites
 
-On the control machine:
+On the control machine, install ansible-core 2.21 or newer and SOPS 3.13.3
+or newer. Then install the Ansible collections.
 
 ```sh
 ansible-galaxy collection install -r requirements.yml
 ```
 
-On the target: SSH access as the user in `inventory.yml`, with sudo.
+The inventory user needs sudo on the VM. For a run from the Mac, that user
+also needs SSH access.
 
 ## Setup
 
 1. Point `inventory.yml` at your VM (host and `ansible_user`).
-2. Put the vault password in `.vault_pass` (gitignored; `ansible.cfg` reads it).
-3. Fill the secrets: `ansible-vault edit vars/vault.yml`
+2. Make an enrolled age private key available on the control machine. SOPS uses
+   `$XDG_CONFIG_HOME/sops/age/keys.txt` when `XDG_CONFIG_HOME` is set. Otherwise,
+   it looks under `~/.config` on Linux or `~/Library/Application Support` on macOS.
+   Use `SOPS_AGE_KEY_FILE` for a key stored elsewhere. Keep private keys outside Git.
+3. Edit the encrypted secrets with `sops edit vars/vault.sops.yml`.
 
    | Variable | Used for |
    |---|---|
@@ -32,6 +37,12 @@ On the target: SSH access as the user in `inventory.yml`, with sudo.
 
 ```sh
 ansible-playbook playbook.yml
+```
+
+From the VM itself, override the inventory's SSH connection:
+
+```sh
+ansible-playbook playbook.yml -e ansible_connection=local
 ```
 
 Run a single role with tags: `base`, `nodejs`, `skills`, `claude`, `codex`, `pi`, `shell`. Example:

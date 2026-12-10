@@ -1,10 +1,7 @@
 ---
 - name: Provision AI coding agents (Claude Code, Codex, Pi)
   hosts: ai_sandbox
-  vars_files:
-    - vars/vault.yml
   vars:
-    ansible_become_pass: "{{ vault_become_pass }}"
     home: "/home/{{ ansible_user }}"
     local_bin: "{{ home }}/.local/bin"
     projects_dir: "{{ home }}/projects"
@@ -39,6 +36,20 @@
         headers: { Authorization: "Bearer {{ vault_openwebui_token }}" }
   environment:
     PATH: "{{ node_bin }}:{{ local_bin }}:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+  pre_tasks:
+    - name: Load provisioning secrets
+      community.sops.load_vars:
+        file: "{{ playbook_dir }}/vars/vault.sops.yml"
+        return_method: vars-only
+      no_log: true
+      tags: [always]
+
+    - name: Set the sudo password for provisioning
+      ansible.builtin.set_fact:
+        ansible_become_pass: "{{ vault_become_pass }}"
+      no_log: true
+      tags: [always]
 
   tasks:
     - name: Base CLI tools
