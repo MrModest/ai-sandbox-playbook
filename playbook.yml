@@ -49,11 +49,25 @@
     - name: Install vault tools for homeserver deployments
       tags: [base, homeserver_sops]
       block:
-        - name: Install age
+        - name: Download age 1.4
           become: true
-          ansible.builtin.apt:
-            name: age
-            cache_valid_time: 3600
+          ansible.builtin.get_url:
+            url: https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz
+            checksum: sha256:63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd
+            dest: /var/cache/age-v1.4.0-linux-amd64.tar.gz
+            mode: "0644"
+
+        - name: Install age and age-keygen
+          become: true
+          ansible.builtin.unarchive:
+            src: /var/cache/age-v1.4.0-linux-amd64.tar.gz
+            dest: /usr/local/bin
+            remote_src: true
+            include: [age/age, age/age-keygen]
+            extra_opts: [--strip-components=1]
+            owner: root
+            group: root
+            mode: "0755"
 
         - name: Install SOPS
           ansible.builtin.import_role:
