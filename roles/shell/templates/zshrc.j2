@@ -43,6 +43,10 @@ cdp() { builtin cd "{{ projects_dir }}/$1"; }
 _cdp() { (( CURRENT == 2 )) && _files -/ -W "{{ projects_dir }}/$1"; }
 compdef _cdp cdp
 
+pbcopy() {
+  printf '\033]52;c;%s\033\\' "$(base64 | tr -d '\n')"
+}
+
 y() {
   local tmp cwd
   tmp="$(mktemp -t yazi-cwd.XXXXXX)"

@@ -30,6 +30,26 @@
     modification_time: preserve
     mode: "0644"
 
+- name: Create SSH config directory
+  ansible.builtin.file:
+    path: "{{ home }}/.ssh"
+    state: directory
+    mode: "0700"
+
+- name: Configure homeserver SSH alias
+  ansible.builtin.blockinfile:
+    path: "{{ home }}/.ssh/config"
+    create: true
+    mode: "0600"
+    marker: "# {mark} ANSIBLE MANAGED homeserver"
+    validate: /usr/bin/ssh -G -F %s homeserver
+    block: |
+      Host homeserver
+        User homessh
+        HostName 192.168.178.34
+        AddKeysToAgent yes
+        IdentityFile ~/.ssh/id_ed25519
+
 - name: Create ~/.local/bin
   ansible.builtin.file:
     path: "{{ local_bin }}"
