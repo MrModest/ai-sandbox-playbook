@@ -94,7 +94,7 @@ The VM is VM 100 `AI-Sandbox` on the Proxmox host `hp-elitedesk` (`192.168.178.1
 | Setting | Value |
 |---|---|
 | CPU and memory | 6 cores, 1 socket, CPU type `host`, 40 GiB RAM |
-| Disk | `local-zfs`, 60G, with `discard=on,iothread=1,ssd=1` on VirtIO SCSI single |
+| Disk | `local-zfs`, 120G, with `discard=on,iothread=1,ssd=1` on VirtIO SCSI single |
 | Network | `virtio` on `vmbr0` with `firewall=1,queues=6`. Keep the MAC `BC:24:11:9B:C4:D1`, because fritz.box hands out `192.168.178.58` by MAC. |
 | Options | QEMU Guest Agent on (the `base` role installs `qemu-guest-agent`), start at boot on |
 
