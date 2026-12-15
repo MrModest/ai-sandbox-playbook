@@ -8,6 +8,13 @@
     mode: "0755"
   loop: [.agents, .claude]
 
+# One global instructions file; the claude, codex and pi roles symlink their harness's file to it.
+- name: Copy global agent instructions
+  ansible.builtin.copy:
+    src: AGENTS.md
+    dest: "{{ home }}/.agents/AGENTS.md"
+    mode: "0644"
+
 - name: Copy agent skills
   ansible.builtin.copy:
     src: skills/

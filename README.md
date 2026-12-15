@@ -51,7 +51,7 @@ Run a single role with tags: `base`, `nodejs`, `skills`, `claude`, `codex`, `pi`
 ansible-playbook playbook.yml --tags claude
 ```
 
-`claude`, `codex` and `pi` need `nodejs` to have run once; `pi` also needs `base` (its MCP servers use serena and uvx).
+`claude`, `codex` and `pi` need `nodejs` to have run once, and `skills` for the shared `~/.agents/AGENTS.md` their global instructions link to; `pi` also needs `base` (its MCP servers use serena and uvx).
 
 The `swift` tag needs the Android NDK installed by the `android` tag for Android cross-compilation.
 
@@ -122,10 +122,10 @@ The full rules, the reasons behind them and how to revert each one are in the Ha
 | `docker` | Docker Engine, Compose and Buildx |
 | `rust` | rustup and the stable Rust toolchain |
 | `nodejs` | nvm, Node, pnpm, global npm packages (codex, gitnexus, TypeScript LSP, agent-browser + its Chrome) |
-| `skills` | `~/.agents/skills`, shared by all harnesses (Codex and Pi read it natively; Claude gets a per-skill symlink in `~/.claude/skills`, refreshed by a SessionStart hook) |
-| `claude` | Claude Code, plugin marketplaces and enabled plugins, settings, `CLAUDE.md`, statusline, MCP servers |
-| `codex` | ponytail plugin, `config.toml`, `auth.json` |
-| `pi` | managed Pi installation, config, extensions, packages, MCP servers, `auth.json` |
+| `skills` | global `~/.agents/AGENTS.md`, `~/.agents/skills`, shared by all harnesses (Codex and Pi read it natively; Claude gets a per-skill symlink in `~/.claude/skills`, refreshed by a SessionStart hook) |
+| `claude` | Claude Code, plugin marketplaces and enabled plugins, settings, `CLAUDE.md` link, statusline, MCP servers |
+| `codex` | ponytail plugin, `config.toml`, `auth.json`, `AGENTS.md` link |
+| `pi` | managed Pi installation, config, extensions, packages, MCP servers, `auth.json`, `AGENTS.md` link |
 | `android` | Temurin JDK 27, Android SDK, emulator, and Android Studio |
 | `shell` | zsh: starship (same `starship.toml` as macOS), autosuggestions, and syntax highlighting |
 

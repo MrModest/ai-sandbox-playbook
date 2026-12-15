@@ -27,6 +27,13 @@
     dest: "{{ home }}/.pi/agent/"
     mode: preserve
 
+- name: Link global agent instructions
+  ansible.builtin.file:
+    src: "{{ home }}/.agents/AGENTS.md"
+    dest: "{{ home }}/.pi/agent/AGENTS.md"
+    state: link
+    force: true
+
 - name: Write Pi MCP servers
   ansible.builtin.copy:
     dest: "{{ home }}/.pi/agent/mcp.json"

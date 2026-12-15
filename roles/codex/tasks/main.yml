@@ -9,11 +9,12 @@
   args:
     creates: "{{ home }}/.codex/plugins/cache/ponytail/ponytail"
 
-- name: Copy Codex global instructions
-  ansible.builtin.copy:
-    src: AGENTS.md
+- name: Link global agent instructions
+  ansible.builtin.file:
+    src: "{{ home }}/.agents/AGENTS.md"
     dest: "{{ home }}/.codex/AGENTS.md"
-    mode: "0644"
+    state: link
+    force: true
 
 - name: Template Codex config
   ansible.builtin.template:
