@@ -2,6 +2,8 @@
 
 ## Local tools
 
+- For ad-hoc browser automation use `agent-browser`. Before first use, run `agent-browser skills get core` and follow it. Project Playwright test suites use their own pinned browsers.
+- Install global CLIs with `npm install -g`. In projects, use `pnpm` unless the project already uses npm (a `package-lock.json` or `packageManager: npm`).
 - Use `fd` instead of `find` and `rg` instead of `grep`.
 - `jq` and `yq` are installed. Prefer structured queries for large JSON/YAML files; read small files directly when clearer.
 - Additional CLI tools: `gh` for GitHub, `hl` for viewing JSON logs.

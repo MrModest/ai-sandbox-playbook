@@ -87,6 +87,16 @@
             sops_source: github
             sops_version: "3.13.3"
 
+    - name: Docker Engine
+      ansible.builtin.import_role:
+        name: docker
+      tags: [docker]
+
+    - name: Rust development tools
+      ansible.builtin.import_role:
+        name: rust
+      tags: [rust]
+
     - name: Node.js and global npm packages
       ansible.builtin.import_role:
         name: nodejs
@@ -116,3 +126,13 @@
       ansible.builtin.import_role:
         name: shell
       tags: [shell]
+
+    - name: Android development tools
+      ansible.builtin.import_role:
+        name: android
+      tags: [android]
+
+    - name: Swift development tools
+      ansible.builtin.import_role:
+        name: swift
+      tags: [swift]

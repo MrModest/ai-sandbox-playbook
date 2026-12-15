@@ -45,13 +45,15 @@ From the VM itself, override the inventory's SSH connection:
 ansible-playbook playbook.yml -e ansible_connection=local
 ```
 
-Run a single role with tags: `base`, `nodejs`, `skills`, `claude`, `codex`, `pi`, `shell`. Example:
+Run a single role with tags: `base`, `nodejs`, `skills`, `claude`, `codex`, `pi`, `shell`, `android`, `swift`, `docker`, `rust`. Example:
 
 ```sh
 ansible-playbook playbook.yml --tags claude
 ```
 
 `claude`, `codex` and `pi` need `nodejs` to have run once; `pi` also needs `base` (its MCP servers use serena and uvx).
+
+The `swift` tag needs the Android NDK installed by the `android` tag for Android cross-compilation.
 
 The playbook is idempotent: a second run should report `changed=0`.
 
@@ -68,6 +70,11 @@ enroll the VM's own age key and check that it can decrypt the vault.
 
 - Claude Code uses OAuth: SSH in, run `claude`, then `/login`. Codex and Pi use the API keys from the vault.
 - Node comes from nvm, which loads only in interactive shells. Use `zsh -lic '…'` for non-interactive commands over SSH.
+
+### Android
+
+Start the headless emulator with `emulator -avd pixel9pro-api37 -no-window -no-audio &`,
+then check its connection with `adb devices`.
 
 ### Code Mode
 
@@ -110,14 +117,18 @@ The full rules, the reasons behind them and how to revert each one are in the Ha
 
 | Role | Installs |
 |---|---|
-| `base` | Ansible, apt packages (incl. `gh` from GitHub's repo), fd, yq, rtk, hl, herdr-core (`hc`, for the Herdr app on your Mac), uv, serena + rtk config |
+| `base` | Ansible, Go and gopls from apt (Go from longsleep’s PPA), musl-tools, yamllint, ansible-lint, apt packages (incl. `gh` from GitHub's repo), fd, yq, rtk, hl, herdr-core (`hc`, for the Herdr app on your Mac), uv, serena + rtk config |
+| `swift` | Swift 6.3.3 via swiftly and its Android SDK |
+| `docker` | Docker Engine, Compose and Buildx |
+| `rust` | rustup and the stable Rust toolchain |
 | `nodejs` | nvm, Node, pnpm, global npm packages (codex, gitnexus, TypeScript LSP, agent-browser + its Chrome) |
 | `skills` | `~/.agents/skills`, shared by all harnesses (Codex and Pi read it natively; Claude gets a per-skill symlink in `~/.claude/skills`, refreshed by a SessionStart hook) |
 | `claude` | Claude Code, plugin marketplaces and enabled plugins, settings, `CLAUDE.md`, statusline, MCP servers |
 | `codex` | ponytail plugin, `config.toml`, `auth.json` |
 | `pi` | managed Pi installation, config, extensions, packages, MCP servers, `auth.json` |
+| `android` | JDK 21, Android SDK, emulator, and Android Studio |
 | `shell` | zsh: starship (same `starship.toml` as macOS), autosuggestions, and syntax highlighting |
 
 MCP servers are declared once in `playbook.yml` (`mcp_servers`) and rendered into each harness's own format. MCPs bundled with plugins or extensions aren't listed there.
 
-Versions in each role's `defaults/main.yml` are minimums: a tool is installed when missing or older, and a newer one (e.g. after `pi update`) is never downgraded. Standalone binaries (rtk, hl, yq, herdr-core, starship, Claude Code) are only installed when missing. `node_version` is in `playbook.yml`.
+Go, Swift and Android versions are pinned; other versions in role `defaults/main.yml` are minimums: a tool is installed when missing or older, and a newer one (e.g. after `pi update`) is never downgraded. Standalone binaries (rtk, hl, yq, herdr-core, starship, Claude Code) are only installed when missing. `node_version` is in `playbook.yml`.

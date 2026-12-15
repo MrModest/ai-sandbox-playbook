@@ -15,11 +15,38 @@
     content: "deb [arch=amd64 signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main\n"
     mode: "0644"
 
+- name: Add Go backports apt keyring
+  become: true
+  ansible.builtin.get_url:
+    url: "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x876B22BA887CA91614B5323FC631127F87FA12D1"
+    dest: /etc/apt/keyrings/golang-backports.asc
+    checksum: sha256:f808b313f3a91e276efde1d7466bd774ad41f694c7b76870bf21adfebb59b796
+    mode: "0644"
+
+- name: Add Go backports apt repository
+  become: true
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/golang-backports.sources
+    mode: "0644"
+    content: |
+      Types: deb
+      URIs: https://ppa.launchpadcontent.net/longsleep/golang-backports/ubuntu
+      Suites: {{ ansible_facts.distribution_release }}
+      Components: main
+      Signed-By: /etc/apt/keyrings/golang-backports.asc
+
 - name: Install apt packages
   become: true
   ansible.builtin.apt:
-    name: [ansible, git, curl, unzip, build-essential, jq, ripgrep, fd-find, gh, golang-go, gopls, qemu-guest-agent]
+    name: [ansible, git, curl, unzip, build-essential, jq, ripgrep, fd-find, gh, golang-go, gopls, qemu-guest-agent, musl-tools, yamllint]
     update_cache: true
+
+- name: Upgrade Go and gopls from apt
+  become: true
+  ansible.builtin.apt:
+    name: [golang-go, gopls]
+    state: latest
+    fail_on_autoremove: true
 
 # Ubuntu's pam_motd honors this per-user file, preventing the login banner and MOTD on SSH.
 - name: Suppress SSH login welcome message

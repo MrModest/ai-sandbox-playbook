@@ -1,0 +1,108 @@
+---
+- name: Install Java and archive tools
+  become: true
+  ansible.builtin.apt:
+    name: [openjdk-21-jdk, unzip]
+
+- name: Grant access to KVM
+  become: true
+  ansible.builtin.user:
+    name: "{{ ansible_user }}"
+    groups: kvm
+    append: true
+
+- name: Create Android SDK directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ android_sdk }}/cmdline-tools"
+    - "{{ home }}/.cache"
+
+- name: Download Android command-line tools
+  ansible.builtin.get_url:
+    url: "{{ android_cmdline_url }}"
+    checksum: "{{ android_cmdline_checksum }}"
+    dest: "{{ home }}/.cache/android-commandline-tools.zip"
+    mode: "0644"
+
+- name: Install Android command-line tools
+  ansible.builtin.unarchive:
+    src: "{{ home }}/.cache/android-commandline-tools.zip"
+    dest: "{{ android_sdk }}/cmdline-tools"
+    remote_src: true
+    creates: "{{ android_sdk }}/cmdline-tools/latest/bin/sdkmanager"
+
+- name: Set command-line tools location
+  ansible.builtin.command: mv "{{ android_sdk }}/cmdline-tools/cmdline-tools" "{{ android_sdk }}/cmdline-tools/latest"
+  args:
+    creates: "{{ android_sdk }}/cmdline-tools/latest/bin/sdkmanager"
+
+- name: Install Android SDK packages and accept licenses
+  ansible.builtin.shell: |
+    yes | "{{ android_sdk }}/cmdline-tools/latest/bin/sdkmanager" --sdk_root="{{ android_sdk }}" "{{ item.package }}"
+    status=${PIPESTATUS[1]}
+    [ "$status" -eq 0 ] && test -e "{{ android_sdk }}/{{ item.creates }}"
+  args:
+    executable: /bin/bash
+    creates: "{{ android_sdk }}/{{ item.creates }}"
+  environment:
+    JAVA_HOME: /usr/lib/jvm/java-21-openjdk-amd64
+  loop:
+    - { package: 'cmdline-tools;latest', creates: cmdline-tools/latest/package.xml }
+    - { package: platform-tools, creates: platform-tools/adb }
+    - { package: emulator, creates: emulator/emulator }
+    - { package: 'platforms;android-35', creates: platforms/android-35/android.jar }
+    - { package: 'platforms;android-37.0', creates: platforms/android-37.0/android.jar }
+    - { package: 'sources;android-37.0', creates: sources/android-37.0/package.xml }
+    - { package: 'build-tools;34.0.0', creates: build-tools/34.0.0/aapt }
+    - { package: 'build-tools;36.0.0', creates: build-tools/36.0.0/aapt }
+    - { package: 'ndk;27.3.13750724', creates: ndk/27.3.13750724/source.properties }
+    - { package: 'system-images;android-37.0;google_apis;x86_64', creates: system-images/android-37.0/google_apis/x86_64/package.xml }
+
+- name: Create development emulator
+  ansible.builtin.command:
+    argv:
+      - "{{ android_sdk }}/cmdline-tools/latest/bin/avdmanager"
+      - create
+      - avd
+      - --name
+      - pixel9pro-api37
+      - --package
+      - system-images;android-37.0;google_apis;x86_64
+      - --device
+      - pixel_9_pro
+    stdin: "no"
+    creates: "{{ home }}/.android/avd/pixel9pro-api37.avd/config.ini"
+  environment:
+    JAVA_HOME: /usr/lib/jvm/java-21-openjdk-amd64
+    ANDROID_HOME: "{{ android_sdk }}"
+
+- name: Download Android Studio
+  ansible.builtin.get_url:
+    url: "{{ android_studio_url }}"
+    checksum: "{{ android_studio_checksum }}"
+    dest: "{{ home }}/.cache/android-studio-rabbit3-linux.tar.gz"
+    mode: "0644"
+
+- name: Install Android Studio
+  become: true
+  ansible.builtin.unarchive:
+    src: "{{ home }}/.cache/android-studio-rabbit3-linux.tar.gz"
+    dest: /opt
+    remote_src: true
+    creates: /opt/android-studio/bin/studio.sh
+
+- name: Link Android Studio launcher
+  become: true
+  ansible.builtin.file:
+    src: /opt/android-studio/bin/studio.sh
+    dest: /usr/local/bin/studio
+    state: link
+
+- name: Configure zsh environment
+  ansible.builtin.template:
+    src: "{{ playbook_dir }}/roles/shell/templates/zshrc.j2"
+    dest: "{{ home }}/.zshrc"
+    mode: "0644"

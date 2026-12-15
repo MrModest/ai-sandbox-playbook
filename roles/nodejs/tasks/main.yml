@@ -46,3 +46,28 @@
   ansible.builtin.command: agent-browser install
   args:
     creates: "{{ home }}/.agent-browser/browsers"
+
+- name: Install agent-browser system dependencies
+  become: true
+  ansible.builtin.command: "{{ node_bin }}/agent-browser install --with-deps"
+  args:
+    creates: /var/lib/agent-browser-deps-installed
+  environment:
+    HOME: "{{ home }}"
+
+- name: Restore ownership of agent-browser downloads
+  become: true
+  ansible.builtin.file:
+    path: "{{ home }}/.agent-browser/browsers"
+    owner: "{{ ansible_user }}"
+    recurse: true
+    state: directory
+
+- name: Record agent-browser dependency installation
+  become: true
+  ansible.builtin.file:
+    path: /var/lib/agent-browser-deps-installed
+    state: touch
+    access_time: preserve
+    modification_time: preserve
+    mode: "0644"
