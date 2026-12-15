@@ -87,6 +87,25 @@ The `cliproxy-provider` extension registers a `cliproxy` provider whose models c
 
 `pi-permission-system` asks before any bash command except a read-only allowlist (`rtk` reads, `jq`, `yq`, read-only `gh`), before writes to `projects_dir` (`~/projects`), `~/.pi`, `~/.agents/skills` and global `node_modules`, and before reading credentials (`auth.json`, MCP OAuth, `~/.ssh`, `~/.aws/credentials`, `.env`). Asks go to `pi-permission-auto-review` first (`authorizerChain`), which approves or escalates to you; its model is set in `extensions/pi-permission-auto-review/config.json`.
 
+## The VM on Proxmox
+
+The VM is VM 100 `AI-Sandbox` on the Proxmox host `hp-elitedesk` (`192.168.178.115`). The playbook doesn't manage the VM itself, so set these by hand when you recreate it:
+
+| Setting | Value |
+|---|---|
+| CPU and memory | 6 cores, 1 socket, CPU type `host`, 40 GiB RAM |
+| Disk | `local-zfs`, 60G, with `discard=on,iothread=1,ssd=1` on VirtIO SCSI single |
+| Network | `virtio` on `vmbr0` with `firewall=1,queues=6`. Keep the MAC `BC:24:11:9B:C4:D1`, because fritz.box hands out `192.168.178.58` by MAC. |
+| Options | QEMU Guest Agent on (the `base` role installs `qemu-guest-agent`), start at boot on |
+
+The VM is network-isolated, which affects what agents in it can reach:
+
+- **Proxmox firewall** (`/etc/pve/firewall/100.fw`): from the LAN, the VM reaches only the homeserver `192.168.178.34` on ports 22, 80 and 443, and DNS on `192.168.178.55`. It can't reach the Proxmox host, other LAN devices or multicast discovery. Internet access is open.
+- **Tailscale**: the VM is tagged `tag:sandbox`, and the tailnet ACL stops it from starting connections to other tailnet devices. You can still connect to it.
+- **Proxmox host**: the VM has no SSH key or API token for the host.
+
+The full rules, the reasons behind them and how to revert each one are in the Hatchdoor notes `HP EliteDesk 705 G5 SFF` and `HomeLab - Proxmox security hardening (EliteDesk)`.
+
 ## Layout
 
 | Role | Installs |

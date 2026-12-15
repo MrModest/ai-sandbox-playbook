@@ -18,7 +18,7 @@
 - name: Install apt packages
   become: true
   ansible.builtin.apt:
-    name: [ansible, git, curl, unzip, build-essential, jq, ripgrep, fd-find, gh, golang-go, gopls]
+    name: [ansible, git, curl, unzip, build-essential, jq, ripgrep, fd-find, gh, golang-go, gopls, qemu-guest-agent]
     update_cache: true
 
 # Ubuntu's pam_motd honors this per-user file, preventing the login banner and MOTD on SSH.
