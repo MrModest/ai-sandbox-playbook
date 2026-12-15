@@ -126,7 +126,7 @@ The full rules, the reasons behind them and how to revert each one are in the Ha
 | `claude` | Claude Code, plugin marketplaces and enabled plugins, settings, `CLAUDE.md`, statusline, MCP servers |
 | `codex` | ponytail plugin, `config.toml`, `auth.json` |
 | `pi` | managed Pi installation, config, extensions, packages, MCP servers, `auth.json` |
-| `android` | JDK 21, Android SDK, emulator, and Android Studio |
+| `android` | Temurin JDK 27, Android SDK, emulator, and Android Studio |
 | `shell` | zsh: starship (same `starship.toml` as macOS), autosuggestions, and syntax highlighting |
 
 MCP servers are declared once in `playbook.yml` (`mcp_servers`) and rendered into each harness's own format. MCPs bundled with plugins or extensions aren't listed there.

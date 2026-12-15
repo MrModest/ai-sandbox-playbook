@@ -1,8 +1,22 @@
 ---
+- name: Add Adoptium signing key
+  become: true
+  ansible.builtin.get_url:
+    url: https://packages.adoptium.net/artifactory/api/gpg/key/public
+    dest: /etc/apt/keyrings/adoptium.asc
+    mode: "0644"
+
+- name: Add Adoptium apt repository
+  become: true
+  ansible.builtin.apt_repository:
+    repo: "deb [signed-by=/etc/apt/keyrings/adoptium.asc] https://packages.adoptium.net/artifactory/deb {{ ansible_distribution_release }} main"
+    filename: adoptium
+    state: present
+
 - name: Install Java and archive tools
   become: true
   ansible.builtin.apt:
-    name: [openjdk-21-jdk, unzip]
+    name: [temurin-27-jdk, unzip]
 
 - name: Grant access to KVM
   become: true
@@ -48,7 +62,7 @@
     executable: /bin/bash
     creates: "{{ android_sdk }}/{{ item.creates }}"
   environment:
-    JAVA_HOME: /usr/lib/jvm/java-21-openjdk-amd64
+    JAVA_HOME: "{{ android_java_home }}"
   loop:
     - { package: 'cmdline-tools;latest', creates: cmdline-tools/latest/package.xml }
     - { package: platform-tools, creates: platform-tools/adb }
@@ -76,7 +90,7 @@
     stdin: "no"
     creates: "{{ home }}/.android/avd/pixel9pro-api37.avd/config.ini"
   environment:
-    JAVA_HOME: /usr/lib/jvm/java-21-openjdk-amd64
+    JAVA_HOME: "{{ android_java_home }}"
     ANDROID_HOME: "{{ android_sdk }}"
 
 - name: Download Android Studio
