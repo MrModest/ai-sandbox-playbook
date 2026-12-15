@@ -1,0 +1,87 @@
+---
+- name: Install Swift runtime dependencies
+  become: true
+  ansible.builtin.apt:
+    name: [binutils, git, unzip, zip, gnupg2, libc6-dev, libcurl4-openssl-dev, libedit2, libgcc-13-dev, libpython3-dev, libsqlite3-0, libstdc++-13-dev, libxml2-dev, libncurses-dev, libz3-dev, pkg-config, tzdata, zlib1g-dev]
+
+- name: Download swiftly
+  ansible.builtin.unarchive:
+    src: https://download.swift.org/swiftly/linux/swiftly-x86_64.tar.gz
+    dest: /tmp
+    remote_src: true
+    creates: "{{ home }}/.local/share/swiftly/config.json"
+
+- name: Initialize swiftly
+  ansible.builtin.command: /tmp/swiftly init --no-modify-profile --skip-install --assume-yes --quiet-shell-followup
+  args:
+    creates: "{{ home }}/.local/share/swiftly/config.json"
+
+- name: Check Swift version
+  ansible.builtin.command: "{{ home }}/.local/share/swiftly/bin/swift --version"
+  register: swift_installed
+  changed_when: false
+  failed_when: false
+
+- name: List matching Swift toolchains
+  ansible.builtin.command: "{{ home }}/.local/share/swiftly/bin/swiftly list {{ swift_version }}"
+  register: swift_toolchains
+  changed_when: false
+
+- name: Install Swift toolchain
+  ansible.builtin.command: "{{ home }}/.local/share/swiftly/bin/swiftly install {{ swift_version }} --assume-yes"
+  when: "('Swift ' ~ swift_version) not in swift_toolchains.stdout"
+  changed_when: true
+
+- name: Select Swift as the global default
+  ansible.builtin.command: "{{ home }}/.local/share/swiftly/bin/swiftly use --global-default {{ swift_version }} --assume-yes"
+  when: "('Swift version ' ~ swift_version ~ ' ') not in swift_installed.stdout"
+  changed_when: true
+
+- name: List Swift SDKs
+  ansible.builtin.command: "{{ home }}/.local/share/swiftly/bin/swift sdk list"
+  environment:
+    XDG_CONFIG_HOME: "{{ home }}/.config"
+  register: swift_sdks
+  changed_when: false
+
+- name: Install Swift SDK for Android
+  ansible.builtin.command: >-
+    {{ home }}/.local/share/swiftly/bin/swift sdk install
+    https://download.swift.org/swift-{{ swift_version }}-release/android-sdk/swift-{{ swift_version }}-RELEASE/swift-{{ swift_version }}-RELEASE_android.artifactbundle.tar.gz
+    --checksum {{ swift_android_sha256 }}
+  environment:
+    XDG_CONFIG_HOME: "{{ home }}/.config"
+  when: "('swift-' ~ swift_version ~ '-RELEASE_android') not in swift_sdks.stdout"
+  changed_when: true
+
+- name: Check Only Search's Swift toolchain path
+  ansible.builtin.stat:
+    path: "{{ home }}/.local/swift-{{ swift_version }}"
+  register: swift_project_toolchain
+
+- name: Make the managed toolchain available to Only Search
+  ansible.builtin.file:
+    src: "{{ home }}/.local/share/swiftly/toolchains/{{ swift_version }}"
+    dest: "{{ home }}/.local/swift-{{ swift_version }}"
+    state: link
+  when: not swift_project_toolchain.stat.exists
+
+- name: Check Android NDK
+  ansible.builtin.stat:
+    path: "{{ home }}/Android/Sdk/ndk/27.3.13750724/source.properties"
+  register: swift_android_ndk
+
+- name: Check Swift SDK's NDK link
+  ansible.builtin.stat:
+    path: "{{ home }}/.config/swiftpm/swift-sdks/swift-{{ swift_version }}-RELEASE_android.artifactbundle/swift-android/ndk-sysroot/usr/include"
+  register: swift_ndk_include
+  when: swift_android_ndk.stat.exists
+
+- name: Link Android NDK to Swift SDK
+  ansible.builtin.command: "{{ home }}/.config/swiftpm/swift-sdks/swift-{{ swift_version }}-RELEASE_android.artifactbundle/swift-android/scripts/setup-android-sdk.sh"
+  environment:
+    ANDROID_NDK_HOME: "{{ home }}/Android/Sdk/ndk/27.3.13750724"
+  when:
+    - swift_android_ndk.stat.exists
+    - (swift_ndk_include.stat.lnk_source | default('')) != (home ~ '/Android/Sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include')
+  changed_when: true

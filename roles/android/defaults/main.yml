@@ -1,0 +1,7 @@
+---
+android_sdk: "{{ home }}/Android/Sdk"
+android_java_home: /usr/lib/jvm/temurin-27-jdk-amd64
+android_cmdline_url: https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip
+android_cmdline_checksum: sha1:004febf4fc1c08a429c3a8bb9811ce5b48c69652
+android_studio_url: https://dl.google.com/android/studio/ide-zips/2026.2.3.6/android-studio-rabbit3-linux.tar.gz
+android_studio_checksum: sha256:bf835cefceb7caaa38666d89b67b6b2502cd75e33f0d7e1c39a33b5f349f0889

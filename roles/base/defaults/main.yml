@@ -4,4 +4,5 @@ base_hl_version: "v0.36.3"
 base_yq_version: "v4.54.1"
 base_herdr_core_version: "0.1.19"
 base_uv_tools:
+  - { name: ansible-lint, version: "26.11.1" }
   - { name: serena-agent, version: "1.7.0", python: "3.13" }

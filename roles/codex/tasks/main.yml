@@ -9,6 +9,13 @@
   args:
     creates: "{{ home }}/.codex/plugins/cache/ponytail/ponytail"
 
+- name: Link global agent instructions
+  ansible.builtin.file:
+    src: "{{ home }}/.agents/AGENTS.md"
+    dest: "{{ home }}/.codex/AGENTS.md"
+    state: link
+    force: true
+
 - name: Template Codex config
   ansible.builtin.template:
     src: config.toml.j2
