@@ -1,5 +1,13 @@
 # Global Instructions
 
+## Reference notes
+
+Shared rules for every agent on this machine live in `~/.agents/notes/`. Read the matching note before doing that kind of work:
+
+- `pr-text.md`: writing PR descriptions or commit bodies (no hard wrap).
+- `cargo-shared-build-dir.md`: building or cleaning Rust projects (never a bare `cargo clean`).
+- `sudo.md`: anything that needs sudo (hand the user the command).
+
 ## Local tools
 
 - For ad-hoc browser automation use `agent-browser`. Before first use, run `agent-browser skills get core` and follow it. Project Playwright test suites use their own pinned browsers.

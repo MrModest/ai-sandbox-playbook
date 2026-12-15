@@ -9,6 +9,12 @@
   args:
     creates: "{{ home }}/.codex/plugins/cache/ponytail/ponytail"
 
+- name: Copy Codex global instructions
+  ansible.builtin.copy:
+    src: AGENTS.md
+    dest: "{{ home }}/.codex/AGENTS.md"
+    mode: "0644"
+
 - name: Template Codex config
   ansible.builtin.template:
     src: config.toml.j2
