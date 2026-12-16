@@ -114,6 +114,14 @@ The VM is network-isolated, which affects what agents in it can reach:
 
 The full rules, the reasons behind them and how to revert each one are in the Hatchdoor notes `HP EliteDesk 705 G5 SFF` and `HomeLab - Proxmox security hardening (EliteDesk)`.
 
+## Backups
+
+Nothing in this playbook backs the VM up, and nothing backup-related is stored in it. The Proxmox host does it, managed by [proxmox-playbook](https://github.com/MrModest/proxmox-playbook). Every 2 hours the host snapshots the VM's disk, mounts the snapshot read-only and backs up `/home/me` with restic, to a local repository on the host and to Backblaze B2. Caches, SDKs, toolchains and build output are left out. Agents here can't read the backup keys or delete snapshots, because those live only on the host.
+
+The VM itself is not in the nightly Proxmox Backup Server job. To rebuild it, create a fresh VM, run this playbook, then restore `/home/me` from restic.
+
+To restore files, see "Restore" in proxmox-playbook's README. When you add a large folder that can be downloaded again, add it to `sandbox_backup_excludes` there.
+
 ## Monitoring
 
 The `monitoring` role installs Ubuntu's `prometheus-node-exporter` on `:9100`. Alloy on the homeserver scrapes it as job `ai_sandbox` and writes to Prometheus, which keeps 180 days. Grafana shows it on the dashboard "AI sandbox (VM 100)" in the Proxmox folder.
