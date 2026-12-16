@@ -149,3 +149,22 @@
     mode: "0644"
   loop:
     - { src: rtk.toml, dest: rtk/config.toml }
+
+# Daily trim hands space the agents delete back to the zvol on the Proxmox host.
+- name: Create fstrim.timer drop-in directory
+  become: true
+  ansible.builtin.file:
+    path: /etc/systemd/system/fstrim.timer.d
+    state: directory
+    mode: "0755"
+
+- name: Run fstrim daily instead of weekly
+  become: true
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/fstrim.timer.d/daily.conf
+    mode: "0644"
+    content: |
+      [Timer]
+      OnCalendar=
+      OnCalendar=daily
+  notify: Restart fstrim.timer

@@ -133,7 +133,7 @@ To track another folder, add its parent to `CHILDREN_OF` in `roles/monitoring/fi
 
 | Role | Installs |
 |---|---|
-| `base` | Ansible, Go and gopls from apt (Go from longsleep’s PPA), musl-tools, yamllint, ansible-lint, apt packages (incl. `gh` from GitHub's repo), fd, yq, rtk, hl, herdr-core (`hc`, for the Herdr app on your Mac), uv, serena + rtk config |
+| `base` | Ansible, Go and gopls from apt (Go from longsleep’s PPA), musl-tools, yamllint, ansible-lint, apt packages (incl. `gh` from GitHub's repo), fd, yq, rtk, hl, herdr-core (`hc`, for the Herdr app on your Mac), uv, serena + rtk config, daily `fstrim` so deleted files free space on the Proxmox host |
 | `swift` | Swift 6.3.3 via swiftly and its Android SDK |
 | `docker` | Docker Engine, Compose and Buildx |
 | `rust` | rustup, the stable Rust toolchain, and a shared Cargo build-dir |
