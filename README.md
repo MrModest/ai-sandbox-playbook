@@ -45,7 +45,7 @@ From the VM itself, override the inventory's SSH connection:
 ansible-playbook playbook.yml -e ansible_connection=local
 ```
 
-Run a single role with tags: `base`, `nodejs`, `skills`, `claude`, `codex`, `pi`, `shell`, `android`, `swift`, `docker`, `rust`. Example:
+Run a single role with tags: `base`, `monitoring`, `nodejs`, `skills`, `claude`, `codex`, `pi`, `shell`, `android`, `swift`, `docker`, `rust`. Example:
 
 ```sh
 ansible-playbook playbook.yml --tags claude
@@ -110,8 +110,24 @@ The VM is network-isolated, which affects what agents in it can reach:
 - **Proxmox firewall** (`/etc/pve/firewall/100.fw`): from the LAN, the VM reaches only the homeserver `192.168.178.34` on ports 22, 80 and 443, and DNS on `192.168.178.55`. It can't reach the Proxmox host, other LAN devices or multicast discovery. Internet access is open.
 - **Tailscale**: the VM is tagged `tag:sandbox`, and the tailnet ACL stops it from starting connections to other tailnet devices. You can still connect to it.
 - **Proxmox host**: the VM has no SSH key or API token for the host.
+- **Metrics**: incoming connections to port 9100 (node_exporter) are accepted only from the homeserver `192.168.178.34`. The rule is in `100.fw` too.
 
 The full rules, the reasons behind them and how to revert each one are in the Hatchdoor notes `HP EliteDesk 705 G5 SFF` and `HomeLab - Proxmox security hardening (EliteDesk)`.
+
+## Monitoring
+
+The `monitoring` role installs Ubuntu's `prometheus-node-exporter` on `:9100`. Alloy on the homeserver scrapes it as job `ai_sandbox` and writes to Prometheus, which keeps 180 days. Grafana shows it on the dashboard "AI sandbox (VM 100)" in the Proxmox folder.
+
+`/usr/local/bin/dir-usage-textfile` runs every 10 minutes from `dir-usage-textfile.timer`, at idle I/O priority. It takes about 8 seconds and writes these metrics to `/var/lib/prometheus/node-exporter/dir_usage.prom`:
+
+| Metric | What it measures |
+|---|---|
+| `sandbox_dir_bytes{group,name,path}` | Disk space used by each child of `/`, `~`, `~/projects`, `~/.cache`, `~/.local/share`, `/var`, `/var/lib`, `/opt`, `/tmp` and `/var/tmp` |
+| `sandbox_worktree_bytes{tool,project,path}` | Every linked git worktree on the disk, found by its `.git` file, so Claude, Codex, Pi, T3 and remote-agent worktrees are all caught wherever they live. `project` is the main repository; `tool` is guessed from the path (`WORKTREE_TOOLS`), else `other` |
+| `sandbox_artifact_bytes{project,kind}` | `node_modules`, `target`, `build`, `.gradle`, `dist` and `.next` folders inside each project |
+| `sandbox_docker_bytes{type}`, `sandbox_docker_reclaimable_bytes{type}`, `sandbox_docker_objects{type}` | `docker system df`: images, containers, volumes and build cache |
+
+To track another folder, add its parent to `CHILDREN_OF` in `roles/monitoring/files/dir-usage-textfile`, or another name to `ARTIFACTS`. To label a new agent's worktrees, add its path to `WORKTREE_TOOLS`.
 
 ## Layout
 
@@ -128,6 +144,7 @@ The full rules, the reasons behind them and how to revert each one are in the Ha
 | `pi` | managed Pi installation, config, extensions, packages, MCP servers, `auth.json`, `AGENTS.md` link |
 | `android` | Temurin JDK 27, Android SDK, emulator, and Android Studio |
 | `shell` | zsh: starship (same `starship.toml` as macOS), autosuggestions, and syntax highlighting |
+| `monitoring` | node_exporter and `dir-usage-textfile`, a collector for folder sizes that runs every 10 minutes (see [Monitoring](#monitoring)) |
 
 MCP servers are declared once in `playbook.yml` (`mcp_servers`) and rendered into each harness's own format. MCPs bundled with plugins or extensions aren't listed there.
 

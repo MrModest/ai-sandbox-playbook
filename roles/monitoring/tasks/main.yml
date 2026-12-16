@@ -1,0 +1,51 @@
+# Metrics for Grafana: Alloy on the homeserver (192.168.178.34) scrapes :9100.
+# The Proxmox firewall for VM 100 accepts 9100 only from there.
+- name: Install node_exporter
+  become: true
+  ansible.builtin.apt:
+    name: prometheus-node-exporter
+    install_recommends: false
+
+# Ubuntu's defaults (/etc/default/prometheus-node-exporter, ARGS="") already read
+# textfiles from /var/lib/prometheus/node-exporter, where the collector writes.
+- name: Enable node_exporter
+  become: true
+  ansible.builtin.systemd:
+    name: prometheus-node-exporter
+    enabled: true
+    state: started
+
+- name: Install the directory size collector
+  become: true
+  ansible.builtin.copy:
+    src: dir-usage-textfile
+    dest: /usr/local/bin/dir-usage-textfile
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install the directory size service
+  become: true
+  ansible.builtin.template:
+    src: dir-usage-textfile.service.j2
+    dest: /etc/systemd/system/dir-usage-textfile.service
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Install the directory size timer
+  become: true
+  ansible.builtin.copy:
+    src: dir-usage-textfile.timer
+    dest: /etc/systemd/system/dir-usage-textfile.timer
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Enable the directory size timer
+  become: true
+  ansible.builtin.systemd:
+    name: dir-usage-textfile.timer
+    enabled: true
+    state: started
+    daemon_reload: true
