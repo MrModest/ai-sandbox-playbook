@@ -14,3 +14,15 @@
   ansible.builtin.command: "{{ home }}/.cargo/bin/rustup toolchain install stable"
   when: "'stable-' not in rust_toolchains.stdout"
   changed_when: true
+
+# notes/cargo-shared-build-dir.md describes this; keep the two in step.
+- name: Share one Cargo build-dir across projects
+  ansible.builtin.copy:
+    dest: "{{ home }}/.cargo/config.toml"
+    mode: "0644"
+    content: |
+      # One compile cache for every Rust project and checkout on this machine:
+      # identical dependency builds (same version, features, profile, rustc) are compiled and stored once.
+      # Final binaries stay in each project's target/. Clear it now and then: rm -rf ~/.cache/cargo-build
+      [build]
+      build-dir = "{{ home }}/.cache/cargo-build/shared"

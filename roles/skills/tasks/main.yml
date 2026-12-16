@@ -15,6 +15,13 @@
     dest: "{{ home }}/.agents/AGENTS.md"
     mode: "0644"
 
+# Shared rules the global AGENTS.md points to, one note per kind of work.
+- name: Copy agent notes
+  ansible.builtin.copy:
+    src: notes/
+    dest: "{{ home }}/.agents/notes/"
+    mode: "0644"
+
 - name: Copy agent skills
   ansible.builtin.copy:
     src: skills/

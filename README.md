@@ -120,9 +120,9 @@ The full rules, the reasons behind them and how to revert each one are in the Ha
 | `base` | Ansible, Go and gopls from apt (Go from longsleep’s PPA), musl-tools, yamllint, ansible-lint, apt packages (incl. `gh` from GitHub's repo), fd, yq, rtk, hl, herdr-core (`hc`, for the Herdr app on your Mac), uv, serena + rtk config |
 | `swift` | Swift 6.3.3 via swiftly and its Android SDK |
 | `docker` | Docker Engine, Compose and Buildx |
-| `rust` | rustup and the stable Rust toolchain |
+| `rust` | rustup, the stable Rust toolchain, and a shared Cargo build-dir |
 | `nodejs` | nvm, Node, pnpm, global npm packages (codex, gitnexus, TypeScript LSP, agent-browser + its Chrome) |
-| `skills` | global `~/.agents/AGENTS.md`, `~/.agents/skills`, shared by all harnesses (Codex and Pi read it natively; Claude gets a per-skill symlink in `~/.claude/skills`, refreshed by a SessionStart hook) |
+| `skills` | global `~/.agents/AGENTS.md`, `~/.agents/notes`, `~/.agents/skills`, shared by all harnesses (Codex and Pi read it natively; Claude gets a per-skill symlink in `~/.claude/skills`, refreshed by a SessionStart hook) |
 | `claude` | Claude Code, plugin marketplaces and enabled plugins, settings, `CLAUDE.md` link, statusline, MCP servers |
 | `codex` | ponytail plugin, `config.toml`, `auth.json`, `AGENTS.md` link |
 | `pi` | managed Pi installation, config, extensions, packages, MCP servers, `auth.json`, `AGENTS.md` link |
