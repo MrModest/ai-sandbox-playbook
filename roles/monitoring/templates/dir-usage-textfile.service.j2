@@ -1,0 +1,9 @@
+[Unit]
+Description=Write directory sizes for node_exporter
+
+[Service]
+Type=oneshot
+Environment="SANDBOX_HOME={{ home }}" "SANDBOX_PROJECTS={{ projects_dir }}"
+ExecStart=/usr/local/bin/dir-usage-textfile
+Nice=19
+IOSchedulingClass=idle

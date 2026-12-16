@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+# Managed by ai-sandbox-playbook, roles/monitoring.
+"""Writes directory sizes for node_exporter's textfile collector.
+
+Runs every 10 minutes from dir-usage-textfile.timer. Values are bytes of disk
+space used, as df counts them. One du pass covers the whole root filesystem;
+find passes size build artifacts inside each project and every linked git
+worktree on the disk, whichever tool made it.
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import time
+
+HOME = os.environ["SANDBOX_HOME"]
+PROJECTS = os.environ["SANDBOX_PROJECTS"]
+OUT = "/var/lib/prometheus/node-exporter/dir_usage.prom"
+ARTIFACTS = ("node_modules", "target", "build", ".gradle", "dist", ".next")
+# Folder groups whose direct children get their own series.
+CHILDREN_OF = {
+    "/": "root",
+    HOME: "home",
+    PROJECTS: "projects",
+    f"{HOME}/.cache": "cache",
+    f"{HOME}/.local/share": "local_share",
+    "/var": "var",
+    "/var/lib": "var_lib",
+    "/opt": "opt",
+    "/tmp": "tmp",
+    "/var/tmp": "tmp",
+}
+# A linked git worktree has a .git file (not a folder) pointing at its main repo.
+# The tool that made it is guessed from its path; first match wins.
+WORKTREE_TOOLS = (
+    (f"{HOME}/.codex/", "codex"),
+    (f"{HOME}/.pi/", "pi"),
+    (f"{HOME}/.t3/", "t3"),
+    (f"{HOME}/.local/share/remote-agent/", "remote-agent"),
+    ("/.claude/", "claude"),
+)
+# Not worth walking for .git files: big, and never hold worktrees.
+WORKTREE_SKIP = ("/proc", "/sys", "/usr", "/var/lib/docker", "/var/lib/containerd")
+UNITS = {"B": 1, "kB": 1e3, "KB": 1e3, "MB": 1e6, "GB": 1e9, "TB": 1e12}
+
+
+def du(args):
+    # du exits 1 on unreadable files; the sizes it did read are still right.
+    out = subprocess.run(["du", "-x", "--block-size=1", *args], capture_output=True, text=True).stdout
+    sizes = {}
+    for line in out.splitlines():
+        size, path = line.split("\t", 1)
+        sizes[path] = int(size)
+    return sizes
+
+
+def docker_bytes(text):
+    """Parses docker's sizes, such as '1.2GB' or '512MB (40%)'. Docker uses decimal units."""
+    m = re.match(r"([0-9.]+)\s*([kKMGT]?B)", text)
+    return int(float(m.group(1)) * UNITS[m.group(2)]) if m else 0
+
+
+def docker_lines():
+    if not shutil.which("docker"):
+        return []
+    run = subprocess.run(["docker", "system", "df", "--format", "json"],
+                         capture_output=True, text=True, timeout=120)
+    if run.returncode != 0:
+        return []
+    lines = [
+        "# HELP sandbox_docker_bytes Docker disk usage by type, from docker system df.",
+        "# TYPE sandbox_docker_bytes gauge",
+        "# HELP sandbox_docker_reclaimable_bytes Part of it not used by any container.",
+        "# TYPE sandbox_docker_reclaimable_bytes gauge",
+        "# HELP sandbox_docker_objects Number of images, containers, volumes or cache entries.",
+        "# TYPE sandbox_docker_objects gauge",
+    ]
+    for row in map(json.loads, run.stdout.splitlines()):
+        t = row["Type"]
+        lines.append(f'sandbox_docker_bytes{{type="{t}"}} {docker_bytes(row["Size"])}')
+        lines.append(f'sandbox_docker_reclaimable_bytes{{type="{t}"}} {docker_bytes(row["Reclaimable"])}')
+        lines.append(f'sandbox_docker_objects{{type="{t}"}} {int(row["TotalCount"])}')
+    return lines
+
+
+def worktree_lines():
+    prune = []
+    for p in WORKTREE_SKIP:
+        prune += ["-path", p, "-o"]
+    for n in ("node_modules", "target"):
+        prune += ["-name", n, "-o"]
+    found = subprocess.run(
+        ["find", "/", "-xdev", "(", *prune[:-1], ")", "-prune", "-o", "-name", ".git", "-type", "f", "-print"],
+        capture_output=True, text=True).stdout.split("\n")
+    trees = {}
+    for git_file in filter(None, found):
+        try:
+            with open(git_file) as f:
+                gitdir = f.read().strip().removeprefix("gitdir: ")
+        except OSError:
+            continue
+        if "/worktrees/" not in gitdir:
+            continue  # a submodule, not a worktree
+        main = gitdir.split("/worktrees/")[0].removesuffix("/.git").removesuffix(".git")
+        root = os.path.dirname(git_file)
+        tool = next((t for prefix, t in WORKTREE_TOOLS if prefix in root + "/"), "other")
+        trees[root] = (tool, os.path.basename(main))
+    lines = [
+        "# HELP sandbox_worktree_bytes Disk space used by a linked git worktree.",
+        "# TYPE sandbox_worktree_bytes gauge",
+    ]
+    if trees:
+        for path, size in sorted(du(["-s", *trees]).items()):
+            tool, project = trees[path]
+            lines.append(f'sandbox_worktree_bytes{{tool="{tool}",project="{label(project)}",path="{label(path)}"}} {size}')
+    return lines
+
+
+def label(v):
+    return v.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+
+
+def main():
+    start = time.time()
+    sizes = du(["-d6", "/"])
+    # Measured on their own too, in case /tmp is ever a tmpfs (du -x skips other mounts).
+    sizes.update(du(["-d1", "/tmp", "/var/tmp"]))
+    lines = [
+        "# HELP sandbox_dir_bytes Size of a directory, by group (its parent folder).",
+        "# TYPE sandbox_dir_bytes gauge",
+    ]
+    for path, size in sorted(sizes.items()):
+        parent, name = os.path.split(path)
+        group = CHILDREN_OF.get(parent)
+        # systemd-private-* folders get random names on every boot: noise.
+        if group is None or path == "/" or name.startswith("systemd-private-"):
+            continue
+        lines.append(f'sandbox_dir_bytes{{group="{group}",name="{label(name)}",path="{label(path)}"}} {size}')
+
+    found = subprocess.run(
+        ["find", PROJECTS, "-xdev", "-type", "d", "(",
+         *sum((["-name", n, "-o"] for n in ARTIFACTS), [])[:-1], ")", "-prune"],
+        capture_output=True, text=True).stdout.split("\n")
+    found = [p for p in found if p]
+    totals = {}
+    if found:
+        for path, size in du(["-s", *found]).items():
+            project = os.path.relpath(path, PROJECTS).split("/")[0]
+            key = (project, os.path.basename(path))
+            totals[key] = totals.get(key, 0) + size
+    lines += [
+        "# HELP sandbox_artifact_bytes Build artifacts and dependencies in a project, by folder name.",
+        "# TYPE sandbox_artifact_bytes gauge",
+    ]
+    for (project, kind), size in sorted(totals.items()):
+        lines.append(f'sandbox_artifact_bytes{{project="{label(project)}",kind="{kind}"}} {size}')
+
+    lines += worktree_lines()
+    lines += docker_lines()
+    lines += [
+        "# HELP sandbox_dir_usage_duration_seconds How long the last collection took.",
+        "# TYPE sandbox_dir_usage_duration_seconds gauge",
+        f"sandbox_dir_usage_duration_seconds {time.time() - start:.3f}",
+        "# HELP sandbox_dir_usage_last_run_timestamp_seconds When the last collection finished.",
+        "# TYPE sandbox_dir_usage_last_run_timestamp_seconds gauge",
+        f"sandbox_dir_usage_last_run_timestamp_seconds {time.time():.0f}",
+    ]
+    tmp = OUT + ".tmp"
+    with open(tmp, "w") as f:
+        f.write("\n".join(lines) + "\n")
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, OUT)
+
+
+if __name__ == "__main__":
+    main()

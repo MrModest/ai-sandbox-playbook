@@ -97,6 +97,11 @@
         name: rust
       tags: [rust]
 
+    - name: Metrics for Grafana
+      ansible.builtin.import_role:
+        name: monitoring
+      tags: [monitoring]
+
     - name: Node.js and global npm packages
       ansible.builtin.import_role:
         name: nodejs
