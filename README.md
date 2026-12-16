@@ -116,10 +116,9 @@ The full rules, the reasons behind them and how to revert each one are in the Ha
 
 ## Backups
 
-Nothing in this playbook backs the VM up, and nothing backup-related is stored in it. The Proxmox host does it, managed by [proxmox-playbook](https://github.com/MrModest/proxmox-playbook):
+Nothing in this playbook backs the VM up, and nothing backup-related is stored in it. The Proxmox host does it, managed by [proxmox-playbook](https://github.com/MrModest/proxmox-playbook). Every 2 hours the host snapshots the VM's disk, mounts the snapshot read-only and backs up `/home/me` with restic, to a local repository on the host and to Backblaze B2. Caches, SDKs, toolchains and build output are left out. Agents here can't read the backup keys or delete snapshots, because those live only on the host.
 
-- **Files:** every 2 hours the host snapshots the VM's disk, mounts the snapshot read-only and backs up `/home/me` with restic, to a local repository on the host and to Backblaze B2. Caches, SDKs, toolchains and build output are left out. Agents here can't read the backup keys or delete snapshots, because those live only on the host.
-- **Whole VM:** Proxmox Backup Server (VM 103) backs up the whole VM nightly.
+The VM itself is not in the nightly Proxmox Backup Server job. To rebuild it, create a fresh VM, run this playbook, then restore `/home/me` from restic.
 
 To restore files, see "Restore" in proxmox-playbook's README. When you add a large folder that can be downloaded again, add it to `sandbox_backup_excludes` there.
 
