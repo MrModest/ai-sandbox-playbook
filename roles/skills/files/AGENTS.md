@@ -16,6 +16,13 @@ Shared rules for every agent on this machine live in `~/.agents/notes/`. Read th
 - `jq` and `yq` are installed. Prefer structured queries for large JSON/YAML files; read small files directly when clearer.
 - Additional CLI tools: `gh` for GitHub, `hl` for viewing JSON logs.
 
+## Codex sandbox: escalate blocked git and network commands
+
+This issue is specific to Codex's sandbox. Other harnesses may have sandboxes of their own that behave differently, so don't assume these steps fit yours. If you start Codex sessions, keep this in mind for when one stops on a sandbox error despite these instructions.
+
+- When a git or network command fails because of the sandbox, re-run the same command with an escalation request (`sandbox_permissions: "require_escalated"` and a one-line justification) and let the approver decide. Typical signs: `.git` is read-only, `Unable to create .../index.lock`, `Operation not permitted`, DNS lookup failures. This is expected in linked git worktrees, where Codex keeps the gitdir read-only even with the `workspace-git` profile.
+- Don't stop and report it as a blocker before escalating, and don't work around the sandbox another way, such as cloning to `/tmp` or editing sandbox config.
+
 ## Code navigation and impact
 
 - Use `serena` for semantic navigation and editing within the current workspace.
