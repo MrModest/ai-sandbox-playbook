@@ -8,6 +8,7 @@ Use only the models the user allows. When the user gives no rule, split by the k
 |---|---|---|
 | Research, analysis, judgement | Strongest reasoning model | Ownership mapping, mutation testing, root-causing a CI failure, choosing compatible dependency versions |
 | Execution with a clear recipe | Fast execution model | Rebases, renaming PR titles, applying a known fix, editing a description, adding a specified assertion |
+| Finding a small fact in a lot of text | Cheapest model | Locating where a setting is defined across many files, finding the log line for a failure. The child returns exact references (`path:line`, URLs), and you read those yourself instead of trusting its summary |
 
 Look up the exact provider and model identifiers before the first delegation (in T3 Code: `orchestrator_capabilities`). Identifiers differ from display names, and a wrong driver name fails the call.
 
@@ -32,6 +33,7 @@ A child knows only its brief. Write it as a peer handoff:
 7. **PR text**: back up the body (`gh pr view N --json body -q .body > /tmp/prN-body.md`), check the file is non-empty, edit, then re-read and confirm the old content is intact. Describe the final diff only, with no history and no local paths.
 8. **Permissions and limits**: the standing rules, plus exactly what this child may do (for example, "one `/retest` for these known flaky tests", "reply to and resolve review threads"). Everything else outward-facing stays off.
 9. **Environment gotchas**: copy the ones earlier children hit, such as the required JDK or runtime version, build cache flags, or not running builds in parallel on one checkout.
+   Codex children escalate git and network commands the sandbox blocks, as the global `AGENTS.md` tells them. Don't contradict that: never write "stop if anything is unexpected" or "don't work around the sandbox" without excepting sandbox escalation, or they stop instead of escalating. If one stops on a sandbox error anyway, point it back to that rule.
 10. **Report format**: new head SHA, diff summary, conflicts and how each was resolved, test results with counts, CI state, anything not verified.
 
 End analysis briefs with an output location (`/tmp/<repo>-<parent-issue>-<topic>/summary.md`, for example `/tmp/ansible-macos-init-42-dep-versions/summary.md`) so the report survives the child's context. `<parent-issue>` is the issue that groups the batch (a wayfinder map, a parent issue with sub-issues, or a milestone number); use a short batch slug when there is none.
