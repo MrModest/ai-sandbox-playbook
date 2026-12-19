@@ -16,10 +16,13 @@ Shared rules for every agent on this machine live in `~/.agents/notes/`. Read th
 - `jq` and `yq` are installed. Prefer structured queries for large JSON/YAML files; read small files directly when clearer.
 - Additional CLI tools: `gh` for GitHub, `hl` for viewing JSON logs.
 
-## Sandboxed sessions
+## Codex sandbox: escalate blocked git and network commands
+
+This applies only to Codex sessions. Claude and Pi don't have this sandbox, so don't apply it to yourself there. If you start Codex sessions, put it in their brief.
 
 - When a git or network command fails because of the sandbox, re-run the same command with an escalation request (`sandbox_permissions: "require_escalated"` and a one-line justification) and let the approver decide. Typical signs: `.git` is read-only, `Unable to create .../index.lock`, `Operation not permitted`, DNS lookup failures. This is expected in linked git worktrees, where Codex keeps the gitdir read-only even with the `workspace-git` profile.
 - Don't stop and report it as a blocker before escalating, and don't work around the sandbox another way, such as cloning to `/tmp` or editing sandbox config.
+- When briefing a Codex session, don't write "stop if anything is unexpected" or "don't work around the sandbox" without excepting escalation, or it will stop instead of escalating.
 
 ## Code navigation and impact
 
