@@ -2,6 +2,7 @@ model = "gpt-5.6-sol"
 model_reasoning_effort = "medium"
 openai_base_url = "https://cliproxy.modestlab.dev/v1"
 mcp_oauth_callback_port = 12345
+default_permissions = "workspace-git"
 
 [tui]
 status_line = ["model-with-reasoning", "current-dir", "context-usage", "used-tokens", "five-hour-limit", "weekly-limit"]
@@ -47,3 +48,23 @@ trusted_hash = "sha256:6a6f42bc3b58d6262db38bfd74d7f340fcca2b09cdb134aad365063f0
 
 [hooks.state."ponytail@ponytail:hooks/claude-codex-hooks.json:subagent_start:0:0"]
 trusted_hash = "sha256:1423b56c1322f96c8f74c51c1e7ae9a047b904c1fa43ee9165d462fd7a6e70ef"
+
+##### PERMISSIONS #####
+# Workspace-write, plus writes to the project's .git and network access.
+# Codex keeps .git read-only by default (openai/codex#15505). This profile
+# fixes normal checkouts. Linked worktrees still get their gitdir remounted
+# read-only (openai/codex#27418), so agents there escalate git commands.
+
+[permissions.workspace-git.filesystem]
+":root" = "read"
+":tmpdir" = "write"
+"/tmp" = "write"
+
+[permissions.workspace-git.filesystem.":workspace_roots"]
+"." = "write"
+".git" = "write"
+".agents" = "read"
+".codex" = "read"
+
+[permissions.workspace-git.network]
+enabled = true
