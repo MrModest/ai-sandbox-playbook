@@ -24,3 +24,5 @@ When the user challenges a recommendation, re-check the premise before defending
 ## Durable lessons
 
 At the end of the session, save user preferences and repository gotchas that cost time to rediscover, such as CI rules, tool limits, and environment fixes. Write them to the hatchdoor vault, not to the ledger: search for an existing note first and follow `howto-tags` for placement and tags.
+
+Children on other providers (Codex, Pi) cannot see Claude's auto-memory, so use it only for notes about Claude's own behaviour. Put project-scoped notes in the repository and reference them from its `AGENTS.md`. Put lessons that improve orchestration on any project into this skill.
