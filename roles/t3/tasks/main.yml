@@ -1,0 +1,44 @@
+---
+- name: Remove group and other write access from T3 device state ancestors
+  ansible.builtin.file:
+    path: "{{ home }}/.t3{{ item }}"
+    state: directory
+    mode: "go-w"
+  loop:
+    - ""
+    - /userdata
+    - /userdata/device
+    - /userdata/device/agent-device
+
+- name: Install the T3 Code CLI if missing
+  ansible.builtin.shell: >-
+    set -o pipefail && curl -fsSL https://t3.codes/install.sh | sh
+  args:
+    executable: /bin/bash
+    creates: "{{ local_bin }}/t3"
+  environment:
+    HOME: "{{ home }}"
+    T3CODE_HOME: "{{ home }}/.t3"
+    T3CODE_INSTALL_BIN_DIR: "{{ local_bin }}"
+
+- name: Create the T3 Code service drop-in directory
+  ansible.builtin.file:
+    path: "{{ home }}/.config/systemd/user/t3code.service.d"
+    state: directory
+    mode: "0755"
+
+- name: Set a safe umask for future T3 Code service processes
+  ansible.builtin.copy:
+    content: |
+      [Service]
+      UMask=0022
+    dest: "{{ home }}/.config/systemd/user/t3code.service.d/umask.conf"
+    mode: "0644"
+  notify: Reload T3 Code user unit configuration
+
+- name: Install and start the T3 Code service if missing
+  ansible.builtin.command: "{{ local_bin }}/t3 service install"
+  args:
+    creates: "{{ home }}/.config/systemd/user/t3code.service"
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ ansible_facts.user_uid }}"
