@@ -1,15 +1,4 @@
 ---
-- name: Remove group and other write access from T3 device state ancestors
-  ansible.builtin.file:
-    path: "{{ home }}/.t3{{ item }}"
-    state: directory
-    mode: "go-w"
-  loop:
-    - ""
-    - /userdata
-    - /userdata/device
-    - /userdata/device/agent-device
-
 - name: Install the T3 Code CLI if missing
   ansible.builtin.shell: >-
     set -o pipefail && curl -fsSL https://t3.codes/install.sh | sh
@@ -42,3 +31,23 @@
     creates: "{{ home }}/.config/systemd/user/t3code.service"
   environment:
     XDG_RUNTIME_DIR: "/run/user/{{ ansible_facts.user_uid }}"
+
+# Runs last so the installer and service setup can't leave these
+# group-writable: agent-device refuses its state dir when any ancestor is
+# (daemon_state_root_unsafe).
+- name: Remove group and other write access from T3 device state ancestors
+  ansible.builtin.file:
+    path: "{{ home }}/.t3{{ item.path }}"
+    state: directory
+    mode: "{{ item.mode }}"
+  loop:
+    - path: ""
+      mode: "go-w"
+    - path: /userdata
+      mode: "0700"
+    - path: /userdata/device
+      mode: "go-w"
+    - path: /userdata/device/agent-device
+      mode: "go-w"
+  loop_control:
+    label: "~/.t3{{ item.path }}"

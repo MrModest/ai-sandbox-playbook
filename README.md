@@ -82,7 +82,7 @@ The `t3` role installs the [official CLI](https://t3.codes/docs/install) and sta
 
 SSH into the VM and run `t3 up` to choose remote access and pair your client. Sign in to at least one provider from T3 Code's welcome page or Settings → Providers. [Remote access setup](https://t3.codes/docs/remote-access)
 
-The role removes group and other write access from the T3 device state directory and its ancestors under `~/.t3`. The systemd drop-in applies `UMask=0022` the next time the service starts.
+As its last step, the role removes group and other write access from the T3 device state directory and its ancestors under `~/.t3`, and keeps `~/.t3/userdata` at `0700`. The systemd drop-in applies `UMask=0022` the next time the service starts.
 
 ### Code Mode
 
