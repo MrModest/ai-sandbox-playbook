@@ -137,6 +137,11 @@
         name: android
       tags: [android]
 
+    - name: T3 Code
+      ansible.builtin.import_role:
+        name: t3
+      tags: [t3]
+
     - name: Swift development tools
       ansible.builtin.import_role:
         name: swift

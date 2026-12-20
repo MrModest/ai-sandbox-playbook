@@ -45,7 +45,7 @@ From the VM itself, override the inventory's SSH connection:
 ansible-playbook playbook.yml -e ansible_connection=local
 ```
 
-Run a single role with tags: `base`, `monitoring`, `nodejs`, `skills`, `claude`, `codex`, `pi`, `shell`, `android`, `swift`, `docker`, `rust`. Example:
+Run a single role with tags: `base`, `monitoring`, `nodejs`, `skills`, `claude`, `codex`, `pi`, `shell`, `android`, `t3`, `swift`, `docker`, `rust`. Example:
 
 ```sh
 ansible-playbook playbook.yml --tags claude
@@ -75,6 +75,14 @@ enroll the VM's own age key and check that it can decrypt the vault.
 
 Start the headless emulator with `emulator -avd pixel9pro-api37 -no-window -no-audio &`,
 then check its connection with `adb devices`.
+
+### T3 Code
+
+The `t3` role installs the [official CLI](https://t3.codes/docs/install) and starts the background user service on first install. For Android emulators in the Device panel, run the `android` role first. The background service requires systemd user lingering. If lingering is disabled, enable it with `sudo loginctl enable-linger "$(id -un)"` on the VM before running the role. [Background service setup](https://t3.codes/docs/background-service)
+
+SSH into the VM and run `t3 up` to choose remote access and pair your client. Sign in to at least one provider from T3 Code's welcome page or Settings → Providers. [Remote access setup](https://t3.codes/docs/remote-access)
+
+As its last step, the role removes group and other write access from the T3 device state directory and its ancestors under `~/.t3`, and keeps `~/.t3/userdata` at `0700`. The systemd drop-in applies `UMask=0022` the next time the service starts.
 
 ### Code Mode
 
@@ -151,6 +159,7 @@ To track another folder, add its parent to `CHILDREN_OF` in `roles/monitoring/fi
 | `codex` | ponytail plugin, `config.toml`, `auth.json`, `AGENTS.md` link |
 | `pi` | managed Pi installation, config, extensions, packages, MCP servers, `auth.json`, `AGENTS.md` link |
 | `android` | Temurin JDK 27, Android SDK, emulator, and Android Studio |
+| `t3` | T3 Code CLI, background user service, and Device panel state permissions |
 | `shell` | zsh: starship (same `starship.toml` as macOS), autosuggestions, and syntax highlighting |
 | `monitoring` | node_exporter and `dir-usage-textfile`, a collector for folder sizes that runs every 10 minutes (see [Monitoring](#monitoring)) |
 
