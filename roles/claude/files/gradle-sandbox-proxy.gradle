@@ -1,0 +1,16 @@
+// Claude Code's Bash sandbox routes traffic through a proxy it exports only as
+// HTTP(S)_PROXY, which the JVM ignores. Hand it to Gradle as proxy properties.
+def proxy = System.getenv('HTTPS_PROXY') ?: System.getenv('https_proxy')
+if (proxy) {
+    def uri = new URI(proxy)
+    def (user, password) = (uri.rawUserInfo ?: ':').split(':', 2).collect { URLDecoder.decode(it, 'UTF-8') }
+    ['http', 'https'].each {
+        System.setProperty("${it}.proxyHost", uri.host)
+        System.setProperty("${it}.proxyPort", uri.port.toString())
+        if (user) {
+            System.setProperty("${it}.proxyUser", user)
+            System.setProperty("${it}.proxyPassword", password)
+        }
+    }
+    System.setProperty('http.nonProxyHosts', 'localhost|127.*|[::1]')
+}

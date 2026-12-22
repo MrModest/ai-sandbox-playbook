@@ -22,7 +22,11 @@
       "ExitPlanMode",
       "Skill"
     ],
-    "deny": [],
+    "deny": [
+      "Read(~/.config/sops)",
+      "Read(~/.config/sops/**)",
+      "Edit(~/.config/sops/**)"
+    ],
     "ask": [
       "Bash(rm -rf /)",
       "Bash(rm -rf /:*)",
@@ -53,6 +57,58 @@
       "Edit(~/.ssh/*)"
     ],
     "defaultMode": "auto"
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "excludedCommands": [
+      "sops *",
+      "gh secret set *",
+      "wc *",
+      "ansible-playbook *",
+      "adb *",
+      "agent-device *",
+      "*/agent-device *",
+      "ssh *",
+      "rtk ssh *",
+      "git push *",
+      "rtk git push *",
+      "git fetch *",
+      "rtk git fetch *",
+      "git pull *",
+      "rtk git pull *",
+      "git clone *",
+      "rtk git clone *",
+      "git ls-remote *",
+      "rtk git ls-remote *",
+      "curl http://127.0.0.1*",
+      "rtk curl http://127.0.0.1*",
+      "curl * http://127.0.0.1*",
+      "rtk curl * http://127.0.0.1*",
+      "curl http://localhost*",
+      "rtk curl http://localhost*",
+      "curl * http://localhost*",
+      "rtk curl * http://localhost*"
+    ],
+    "filesystem": {
+      "allowWrite": [
+        "~",
+        "/tmp"
+      ],
+      "denyRead": [
+        "~/.config/sops"
+      ],
+      "denyWrite": [
+        "~/.config/sops"
+      ]
+    },
+    "network": {
+      "allowedDomains": [
+        "*"
+      ],
+      "allowAllUnixSockets": true
+    }
   },
   "model": "opus",
   "attribution": {

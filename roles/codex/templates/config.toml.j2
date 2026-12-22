@@ -57,6 +57,10 @@ trusted_hash = "sha256:1423b56c1322f96c8f74c51c1e7ae9a047b904c1fa43ee9165d462fd7
 
 [permissions.workspace-git.filesystem]
 ":root" = "read"
+# SOPS age private keys. Codex keeps denied reads in force for escalated
+# commands and tells the model not to ask, so `sops` doesn't work in this
+# profile. T3 Code passes an explicit sandbox mode, which skips this profile.
+"{{ home }}/.config/sops" = "deny"
 ":tmpdir" = "write"
 "/tmp" = "write"
 
@@ -75,3 +79,8 @@ enabled = true
 # (pingdotgg/t3code#13987); this takes effect once that is fixed (#35449).
 [sandbox_workspace_write]
 network_access = true
+{# Codex records trusted projects here itself; keep them across runs. #}
+{% for block in codex_config_live.content | default('') | b64decode | regex_findall('(?m)^\\[projects\\..+\\]\n(?:\\w+ = .+\n?)+') %}
+
+{{ block | trim }}
+{% endfor %}

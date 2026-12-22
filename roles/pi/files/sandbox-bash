@@ -1,0 +1,20 @@
+#!/bin/bash
+# Pi's shellPath: Pi runs every agent and `!` command as `sandbox-bash -c CMD`.
+# bubblewrap lays an empty tmpfs over the SOPS age keys and leaves the rest of
+# the system, network and sockets as they are. It is a fence, not a boundary.
+#
+# A plain pipeline of the commands below runs unwrapped: sops needs the keys,
+# and ssh rejects root-owned config inside bubblewrap's user namespace.
+keys="$HOME/.config/sops"
+exempt='^ *(rtk +)?(sops +[^ ]|wc( |$)|gh +secret +set |ssh |git +(-C +[^ ]+ +)?(push|pull|fetch|clone|ls-remote)( |$))'
+
+unwrapped() {
+  local cmd=$1 seg
+  [[ $cmd == *[\;\&\`\$\(\)\<\>$'\n']* || $cmd == *.config/sops* || $cmd =~ sops\ +exec- ]] && return 1
+  IFS='|' read -ra segs <<<"$cmd"
+  for seg in "${segs[@]}"; do [[ $seg =~ $exempt ]] || return 1; done
+}
+
+if [[ $1 == -c ]] && unwrapped "$2"; then exec /bin/bash "$@"; fi
+[[ -d $keys ]] || exec /bin/bash "$@"
+exec bwrap --dev-bind / / --tmpfs "$keys" --remount-ro "$keys" -- /bin/bash "$@"

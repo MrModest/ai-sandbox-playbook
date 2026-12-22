@@ -27,6 +27,12 @@
     dest: "{{ home }}/.pi/agent/"
     mode: preserve
 
+- name: Template Pi settings
+  ansible.builtin.template:
+    src: settings.json.j2
+    dest: "{{ home }}/.pi/agent/settings.json"
+    mode: "0664"
+
 - name: Link global agent instructions
   ansible.builtin.file:
     src: "{{ home }}/.agents/AGENTS.md"

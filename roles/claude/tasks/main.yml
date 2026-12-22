@@ -28,6 +28,18 @@
     - { name: settings.json, mode: "0600" }
     - { name: statusline-command.sh, mode: "0755" }
 
+- name: Create Gradle init script dir
+  ansible.builtin.file:
+    path: "{{ home }}/.gradle/init.d"
+    state: directory
+    mode: "0755"
+
+- name: Route Gradle through the Claude sandbox proxy
+  ansible.builtin.copy:
+    src: gradle-sandbox-proxy.gradle
+    dest: "{{ home }}/.gradle/init.d/sandbox-proxy.gradle"
+    mode: "0644"
+
 - name: Link global agent instructions
   ansible.builtin.file:
     src: "{{ home }}/.agents/AGENTS.md"

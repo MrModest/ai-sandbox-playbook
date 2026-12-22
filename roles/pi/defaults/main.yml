@@ -1,6 +1,6 @@
 ---
 pi_min_version: "1.8.0"
-pi_packages: "{{ (lookup('file', role_path + '/files/settings.json') | from_json).packages }}"
+pi_packages: "{{ (lookup('template', role_path + '/templates/settings.json.j2') | from_json).packages }}"
 # Built-in MCP: servers sit behind codemode unless listed as direct.
 pi_mcp_direct: [hatchdoor]
 pi_mcp_servers: >-
