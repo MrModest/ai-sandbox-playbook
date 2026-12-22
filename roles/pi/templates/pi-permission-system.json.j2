@@ -122,7 +122,8 @@
       "rtk rg *--pre*": "ask",
       "rtk rg *--hostname-bin*": "ask",
       "rtk grep *--pre*": "ask",
-      "rtk grep *--hostname-bin*": "ask"
+      "rtk grep *--hostname-bin*": "ask",
+      "*.config/sops*": "deny"
     },
     "path_write": {
       "{{ projects_dir }}/": "ask",
@@ -142,6 +143,8 @@
       "{{ home }}/.pi/agent/mcp-oauth-encrypted/*": "ask",
       "{{ home }}/.ssh/*": "ask",
       "{{ home }}/.aws/credentials": "ask",
+      "{{ home }}/.config/sops": "deny",
+      "{{ home }}/.config/sops/*": "deny",
       "*/.env": "ask",
       "*/.env.*": "ask"
     },

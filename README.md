@@ -102,6 +102,16 @@ The `cliproxy-provider` extension registers a `cliproxy` provider whose models c
 
 `pi-permission-system` asks before any bash command except a read-only allowlist (`rtk` reads, `jq`, `yq`, read-only `gh`), before writes to `projects_dir` (`~/projects`), `~/.pi`, `~/.agents/skills` and global `node_modules`, and before reading credentials (`auth.json`, MCP OAuth, `~/.ssh`, `~/.aws/credentials`, `.env`). Asks go to `pi-permission-auto-review` first (`authorizerChain`), which approves or escalates to you; its model is set in `extensions/pi-permission-auto-review/config.json`.
 
+### SOPS age keys
+
+Deny rules keep the agents' own file tools away from the age private keys in `~/.config/sops`. They guard against an agent opening the key file by accident or by habit; they are not a boundary. There is no sandbox, so shell commands (`cat`, `python`, `sops -d` and so on) can still read the keys, and `sops` keeps working.
+
+| Harness | Rule |
+|---|---|
+| Claude Code | `permissions.deny` on `Read(~/.config/sops)`, `Read(~/.config/sops/**)` and `Edit(~/.config/sops/**)` |
+| Codex | None: it has no separate read tool, and shell reads aren't restricted |
+| Pi | `path_read` deny in `pi-permission-system`, plus a bash deny on commands that name `.config/sops` |
+
 ## The VM on Proxmox
 
 The VM is VM 100 `AI-Sandbox` on the Proxmox host `hp-elitedesk` (`192.168.178.115`). The playbook doesn't manage the VM itself, so set these by hand when you recreate it:

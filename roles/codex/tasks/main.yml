@@ -16,6 +16,12 @@
     state: link
     force: true
 
+- name: Read the live Codex config
+  ansible.builtin.slurp:
+    src: "{{ home }}/.codex/config.toml"
+  register: codex_config_live
+  failed_when: false
+
 - name: Template Codex config
   ansible.builtin.template:
     src: config.toml.j2

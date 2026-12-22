@@ -22,7 +22,11 @@
       "ExitPlanMode",
       "Skill"
     ],
-    "deny": [],
+    "deny": [
+      "Read(~/.config/sops)",
+      "Read(~/.config/sops/**)",
+      "Edit(~/.config/sops/**)"
+    ],
     "ask": [
       "Bash(rm -rf /)",
       "Bash(rm -rf /:*)",

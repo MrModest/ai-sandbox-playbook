@@ -75,3 +75,8 @@ enabled = true
 # (pingdotgg/t3code#13987); this takes effect once that is fixed (#35449).
 [sandbox_workspace_write]
 network_access = true
+{# Codex records trusted projects here itself; keep them across runs. #}
+{% for block in codex_config_live.content | default('') | b64decode | regex_findall('(?m)^\\[projects\\..+\\]\n(?:\\w+ = .+\n?)+') %}
+
+{{ block | trim }}
+{% endfor %}
