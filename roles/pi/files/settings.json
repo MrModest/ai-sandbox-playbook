@@ -35,6 +35,5 @@
   },
   "theme": "dark",
   "defaultProvider": "cliproxy",
-  "defaultModel": "gpt-5.6-sol",
-  "shellPath": "{{ home }}/.pi/agent/sandbox-bash"
+  "defaultModel": "gpt-5.6-sol"
 }

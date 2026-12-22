@@ -38,7 +38,7 @@
 - name: Install apt packages
   become: true
   ansible.builtin.apt:
-    name: [ansible, git, curl, unzip, build-essential, jq, ripgrep, fd-find, gh, golang-go, gopls, qemu-guest-agent, musl-tools, yamllint, bubblewrap, socat]
+    name: [ansible, git, curl, unzip, build-essential, jq, ripgrep, fd-find, gh, golang-go, gopls, qemu-guest-agent, musl-tools, yamllint]
     update_cache: true
 
 - name: Upgrade Go and gopls from apt

@@ -104,17 +104,13 @@ The `cliproxy-provider` extension registers a `cliproxy` provider whose models c
 
 ### SOPS age keys
 
-Agents can't read the age private keys in `~/.config/sops`, but `sops` can still use them. This is a fence against an agent reading the key file by accident or by habit. It is not a hard boundary: an agent can still decrypt any file with `sops -d`, and `sops exec-env` or `ansible-playbook` can run arbitrary commands with the keys available.
+Deny rules keep the agents' own file tools away from the age private keys in `~/.config/sops`. They guard against an agent opening the key file by accident or by habit; they are not a boundary. There is no sandbox, so shell commands (`cat`, `python`, `sops -d` and so on) can still read the keys, and `sops` keeps working.
 
-| Harness | Tool reads | Shell commands | `sops` |
-|---|---|---|---|
-| Claude Code | `permissions.deny` on `Read(~/.config/sops/**)` | The Bash sandbox (bubblewrap) has `denyRead` on `~/.config/sops` | Listed in `sandbox.excludedCommands`, so it runs outside the sandbox |
-| Codex | No separate read tool | The `workspace-git` profile sets `~/.config/sops` to `deny` | Doesn't work in that profile: Codex enforces denied reads even for escalated commands and tells the model not to ask |
-| Pi | `path_read` deny in `pi-permission-system` | `shellPath` is `~/.pi/agent/sandbox-bash`, which runs each command in bubblewrap with an empty tmpfs over `~/.config/sops`. Commands that name the path are also denied | A pipeline of only `sops`, `wc`, `gh secret set`, `ssh` and git network commands runs unwrapped |
-
-Claude's sandbox needs `bubblewrap` and `socat` from the `base` role. `failIfUnavailable` is on, so Claude refuses Bash commands when the sandbox can't start, rather than running them unsandboxed. Writes are allowed anywhere under `~` and in `/tmp`, and every domain is allowed through the sandbox proxy. On Linux each sandboxed command has its own loopback interface, and plain `ssh` ignores the proxy. Commands that need the host's localhost or ssh are therefore excluded: git network commands, `ssh`, `adb`, `agent-device` and `curl` to `127.0.0.1` or `localhost`. The `rtk` hook rewrites some commands before the sandbox matches them, so those entries also appear with an `rtk` prefix. An excluded command must cover every part of a pipeline, so `sops -d … | wc -c` and `sops -d … | gh secret set` run unsandboxed, while `sops -d … | jq` stays sandboxed and fails. `allowUnsandboxedCommands` is off, so Claude can't retry a blocked command outside the sandbox. The role adds `~/.gradle/init.d/sandbox-proxy.gradle`, which passes the sandbox proxy to Gradle, because the JVM ignores `HTTPS_PROXY`.
-
-T3 Code starts Codex with an explicit sandbox mode, which skips the `workspace-git` profile. `full-access` threads run with `danger-full-access`, and `auto` threads use the legacy `workspace-write` mode, which can read the whole filesystem. Neither gets the deny. Claude threads from T3 run in `bypassPermissions`, which still applies the deny rules and the sandbox.
+| Harness | Rule |
+|---|---|
+| Claude Code | `permissions.deny` on `Read(~/.config/sops)`, `Read(~/.config/sops/**)` and `Edit(~/.config/sops/**)` |
+| Codex | None: it has no separate read tool, and shell reads aren't restricted |
+| Pi | `path_read` deny in `pi-permission-system`, plus a bash deny on commands that name `.config/sops` |
 
 ## The VM on Proxmox
 
