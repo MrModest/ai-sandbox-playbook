@@ -6,6 +6,7 @@ Shared rules for every agent on this machine live in `~/.agents/notes/`. Read th
 
 - `pr-text.md`: writing PR descriptions or commit bodies (no hard wrap).
 - `cargo-shared-build-dir.md`: building or cleaning Rust projects (never a bare `cargo clean`).
+- `session-cleanup.md`: reclaiming disk space when a worktree, thread, or session finishes.
 - `sudo.md`: anything that needs sudo (hand the user the command).
 
 ## Local tools
