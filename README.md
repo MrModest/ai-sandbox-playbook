@@ -138,7 +138,7 @@ Nothing in this playbook backs the VM up, and nothing backup-related is stored i
 
 The VM itself is not in the nightly Proxmox Backup Server job. To rebuild it, create a fresh VM, run this playbook, then restore `/home/me` from restic.
 
-To restore files, see "Restore" in proxmox-playbook's README. When you add a large folder that can be downloaded again, add it to `sandbox_backup_excludes` there.
+To restore files, see "Restore" in proxmox-playbook's README. When you add a large folder that can be downloaded again, add it to the `ai-sandbox` entry's `excludes` in the `restic_backup` role there (`roles/restic_backup/defaults/main.yml`).
 
 ## Monitoring
 
