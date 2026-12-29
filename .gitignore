@@ -1,4 +1,5 @@
 .DS_Store
 
+.ansible
 .vault_pass
 vars/vault.ansible-vault.yml
